@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Icon Generator</title>
+</head>
+<body>
+    <h1>PWA Icon Generator</h1>
+    <p>Click the buttons below to generate and download the icons:</p>
+    <button onclick="generateIcon(192)">Generate 192x192 Icon</button>
+    <button onclick="generateIcon(512)">Generate 512x512 Icon</button>
+    
+    <canvas id="canvas" style="display: none;"></canvas>
+    
+    <script>
+        function generateIcon(size) {
+            const canvas = document.getElementById('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            
+            // Background gradient
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#3b82f6');
+            gradient.addColorStop(1, '#1d4ed8');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, size, size);
+            
+            // Draw microphone/sound wave icon
+            ctx.fillStyle = 'white';
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = size * 0.05;
+            
+            // Microphone body
+            const centerX = size / 2;
+            const centerY = size / 2;
+            const micWidth = size * 0.25;
+            const micHeight = size * 0.35;
+            
+            // Microphone
+            ctx.beginPath();
+            ctx.roundRect(centerX - micWidth/2, centerY - micHeight/2, micWidth, micHeight, size * 0.05);
+            ctx.fill();
+            
+            // Microphone stand
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY + micHeight/2);
+            ctx.lineTo(centerX, centerY + micHeight/2 + size * 0.15);
+            ctx.lineWidth = size * 0.08;
+            ctx.stroke();
+            
+            // Sound waves
+            ctx.lineWidth = size * 0.03;
+            for (let i = 0; i < 3; i++) {
+                ctx.beginPath();
+                const waveRadius = micWidth/2 + size * 0.15 + (i * size * 0.1);
+                ctx.arc(centerX, centerY, waveRadius, -Math.PI/4, Math.PI/4);
+                ctx.stroke();
+            }
+            
+            // Download
+            canvas.toBlob(function(blob) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `icon-${size}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+        }
+        
+        // Polyfill for roundRect if not available
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, width, height, radius) {
+                this.beginPath();
+                this.moveTo(x + radius, y);
+                this.lineTo(x + width - radius, y);
+                this.quadraticCurveTo(x + width, y, x + width, y + radius);
+                this.lineTo(x + width, y + height - radius);
+                this.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+                this.lineTo(x + radius, y + height);
+                this.quadraticCurveTo(x, y + height, x, y + height - radius);
+                this.lineTo(x, y + radius);
+                this.quadraticCurveTo(x, y, x + radius, y);
+                this.closePath();
+            };
+        }
+    </script>
+</body>
+</html>
+
